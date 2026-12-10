@@ -1,51 +1,38 @@
 import time
 import threading
 import asyncio
-from collections import defaultdict
-
-class TachyonPulse:
-    def __init__(self):
-        self.metrics = defaultdict(list)
-        self.lock = threading.Lock()
-
-    def profile(self, task_name, function, *args, **kwargs):
-        start = time.perf_counter()
-
-        try:
-            result = function(*args, **kwargs)
-            return result
-        finally:
-            elapsed = time.perf_counter() - start
-
-            with self.lock:
-                self.metrics[task_name].append(elapsed)
-
-            print(f"{task_name}: {elapsed:.6f} seconds")
-
-    def report(self):
-        print("\n--- TachyonPulse Performance Report ---")
-
-        for task, times in self.metrics.items():
-            average = sum(times) / len(times)
-
-            print(f"Task: {task}")
-            print(f"Executions: {len(times)}")
-            print(f"Average Time: {average:.6f} seconds")
-            print("--------------------------------")
+from profiler import profile_function
 
 
-def sample_task():
-    time.sleep(0.5)
-    return "Task completed successfully"
+async def sample_task():
+    await asyncio.sleep(1)
+    print("Async task completed")
+
+
+def main():
+    print("TachyonPulse - Performance Profiler")
+
+    start = time.perf_counter()
+
+    threads = []
+
+    for i in range(3):
+        t = threading.Thread(
+            target=lambda: time.sleep(1)
+        )
+        threads.append(t)
+        t.start()
+
+    for t in threads:
+        t.join()
+
+    end = time.perf_counter()
+
+    print(f"Execution Time: {end - start:.4f} seconds")
+
+    asyncio.run(sample_task())
 
 
 if __name__ == "__main__":
-    profiler = TachyonPulse()
+    main()
 
-    for i in range(3):
-        profiler.profile(
-            f"Task-{i+1}",
-            sample_task
-        )
-
-    profiler.report()
