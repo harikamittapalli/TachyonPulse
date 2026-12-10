@@ -1,7 +1,7 @@
 import time
 import threading
 import asyncio
-from profiler import profile_function
+from profiler import TachyonProfiler
 
 
 async def sample_task():
