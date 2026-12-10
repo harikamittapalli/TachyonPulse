@@ -12,27 +12,31 @@ async def sample_task():
 def main():
     print("TachyonPulse - Performance Profiler")
 
-    start = time.perf_counter()
+    profiler = TachyonProfiler()
+
+    # Measure multithreading execution
+    start_time = profiler.start()
 
     threads = []
 
     for i in range(3):
-        t = threading.Thread(
-            target=lambda: time.sleep(1)
-        )
+        t = threading.Thread(target=lambda: time.sleep(1))
         threads.append(t)
         t.start()
 
     for t in threads:
         t.join()
 
-    end = time.perf_counter()
+    profiler.stop("Multithreading", start_time)
 
-    print(f"Execution Time: {end - start:.4f} seconds")
-
+    # Measure asynchronous execution
+    start_time = profiler.start()
     asyncio.run(sample_task())
+    profiler.stop("Async task", start_time)
+
+    # Display performance report
+    profiler.report()
 
 
 if __name__ == "__main__":
     main()
-
