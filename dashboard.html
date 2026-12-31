@@ -109,6 +109,17 @@ function displayTasks(data) {
     const rows = document.getElementById("taskRows");
     rows.innerHTML = "";
 
+    if (data.length === 0) {
+        rows.innerHTML = `
+            <tr>
+                <td colspan="3" style="text-align:center; color:#f87171;">
+                    No matching tasks found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
     data.forEach(task => {
         const row = document.createElement("tr");
 
@@ -136,28 +147,20 @@ function filterTasks() {
 }
 
 function exportReport() {
-    const report = `
-    <html>
-    <head><title>TachyonPulse Report</title></head>
-    <body>
-        <h1>TachyonPulse Performance Report</h1>
-        <h2>Event Loop Blocker Alert</h2>
-        <p>Blocking operation detected in async workload.</p>
-        <h2>Performance Tasks</h2>
-        ${document.querySelector(".card:last-child").outerHTML}
-        <p>Generated: ${new Date().toLocaleString()}</p>
-    </body>
-    </html>`;
+    const reportWindow = window.open("", "_blank");
 
-    const blob = new Blob([report], {type: "text/html"});
-    const url = URL.createObjectURL(blob);
+    reportWindow.document.write("<html><head><title>Performance Report</title></head><body>");
+    reportWindow.document.write("<h1>TachyonPulse Performance Report</h1>");
+    reportWindow.document.write("<table border='1' cellpadding='10'><tr><th>Task</th><th>Execution Time</th><th>Status</th></tr>");
 
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "tachyonpulse-report.html";
-    link.click();
+    tasks.forEach(task => {
+        reportWindow.document.write(`<tr><td>${task.name}</td><td>${task.time}</td><td>${task.status}</td></tr>`);
+    });
 
-    URL.revokeObjectURL(url);
+    reportWindow.document.write("</table><\/body><\/html>");
+    reportWindow.document.close();
+    reportWindow.focus();
+    reportWindow.print();
 }
 
 displayTasks(tasks);
