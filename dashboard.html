@@ -136,7 +136,11 @@ function displayTasks(data) {
 }
 
 function filterTasks() {
-    const query = document.getElementById("search").value.toLowerCase();
+    const query = document.getElementById("search").value.trim().toLowerCase();
+    if (!query) {
+    displayTasks(tasks);
+    return;
+}
 
     const filtered = tasks.filter(task =>
         task.name.toLowerCase().includes(query) ||
