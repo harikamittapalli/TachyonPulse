@@ -40,3 +40,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+    def greet_user(name):
+    message = "Welcome to TachyonPulse dashboard, " + name
+    print(message)
+    return message
+
+greet_user("Harika")
