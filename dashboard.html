@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TachyonPulse APM Dashboard</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+    padding: 25px;
+}
+h1 { color: #60a5fa; }
+
+input {
+    padding: 12px;
+    width: 250px;
+    border-radius: 6px;
+    border: none;
+}
+
+button {
+    padding: 12px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 18px;
+    margin-top: 15px;
+    border-radius: 8px;
+}
+
+.alert {
+    border-left: 5px solid #ef4444;
+}
+
+.warning { color: #f87171; }
+.good { color: #4ade80; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #475569;
+    text-align: left;
+}
+</style>
+</head>
+
+<body>
+
+<h1>TachyonPulse APM Dashboard</h1>
+<p>Application Performance Monitoring</p>
+
+<input id="search"
+placeholder="Search tasks or functions..."
+oninput="filterTasks()">
+
+<button onclick="exportReport()">Export HTML Report</button>
+
+<div class="card">
+    <h2>Performance Overview</h2>
+    <p>Total Tasks: 3</p>
+    <p>Event Loop Status: <span class="warning">Blocker Detected</span></p>
+</div>
+
+<div class="card alert">
+    <h2>Event Loop Blocker Alert</h2>
+    <p>Blocking operation detected in async workload.</p>
+    <p>Possible cause: time.sleep() inside async function.</p>
+</div>
+
+<div class="card">
+    <h2>Performance Tasks</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Task</th>
+                <th>Execution Time</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="taskRows"></tbody>
+    </table>
+</div>
+
+<script>
+
+const tasks = [
+    {name: "async_task", time: "1.05 seconds", status: "Normal"},
+    {name: "cpu_workload", time: "0.32 seconds", status: "Normal"},
+    {name: "blocking_route", time: "0.51 seconds", status: "Blocker"}
+];
+
+function displayTasks(data) {
+    const rows = document.getElementById("taskRows");
+    rows.innerHTML = "";
+
+    if (data.length === 0) {
+        rows.innerHTML = `
+            <tr>
+                <td colspan="3" style="text-align:center; color:#f87171;">
+                    No matching tasks found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    data.forEach(task => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${task.name}</td>
+            <td>${task.time}</td>
+            <td class="${task.status === 'Blocker' ? 'warning' : 'good'}">
+                ${task.status}
+            </td>
+        `;
+
+        rows.appendChild(row);
+    });
+}
+
+function filterTasks() {
+    const query = document.getElementById("search").value.trim().toLowerCase();
+    if (!query) {
+    displayTasks(tasks);
+    return;
+}
+
+    const filtered = tasks.filter(task =>
+        task.name.toLowerCase().includes(query) ||
+        task.status.toLowerCase().includes(query)
+    );
+
+    displayTasks(filtered);
+}
+
+function exportReport() {
+    const reportWindow = window.open("", "_blank");
+
+    reportWindow.document.write("<html><head><title>Performance Report</title></head><body>");
+    reportWindow.document.write("<h1>TachyonPulse Performance Report</h1>");
+    reportWindow.document.write("<table border='1' cellpadding='10'><tr><th>Task</th><th>Execution Time</th><th>Status</th></tr>");
+
+    tasks.forEach(task => {
+        reportWindow.document.write(`<tr><td>${task.name}</td><td>${task.time}</td><td>${task.status}</td></tr>`);
+    });
+
+    reportWindow.document.write("</table><\/body><\/html>");
+    reportWindow.document.close();
+    reportWindow.focus();
+    reportWindow.print();
+}
+
+displayTasks(tasks);
+
+</script>
+</body>
+</html>
