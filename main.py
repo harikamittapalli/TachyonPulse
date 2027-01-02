@@ -46,3 +46,7 @@ if __name__ == "__main__":
     return message
 
 greet_user("Harika")
+def format_duration(seconds):
+    minutes = int(seconds // 60)
+    remaining_seconds = seconds % 60
+    return f"{minutes}m {remaining_seconds:.2f}s"
